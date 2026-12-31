@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Copy, Shuffle, ArrowRight, RotateCcw, CheckCircle2 } from 'lucide-react';
+import { Copy, Shuffle, ArrowRight, RotateCcw, CheckCircle2, Lock, Sparkles } from 'lucide-react';
 import { CHEATS, INTERVIEWS, QUIZ_DATA, QuizItem, SKRIPSI_IDEAS } from '../data/curriculum';
+import { SECRET_INTERVIEW_TIPS } from '../data/surpriseRewards';
 import { JobApplication, JobStatus, PortfolioProject } from '../hooks/useAppState';
 import { ContentSource, loadDatasetJson, SqlChallenge } from '../utils/contentLoader';
 import { hapticError, hapticTap, playChime } from '../utils/native';
@@ -37,6 +38,7 @@ interface Props {
   excelSolved: Record<string, boolean>;
   portfolios: PortfolioProject[];
   jobApps: JobApplication[];
+  unlockedTips: string[];
   remoteDataUrl: string;
   onQuizCorrect: (idx: number) => void;
   onQuizWrong: (idx: number) => void;
@@ -60,6 +62,7 @@ export default function LabPage({
   excelSolved,
   portfolios,
   jobApps,
+  unlockedTips,
   remoteDataUrl,
   onQuizCorrect,
   onQuizWrong,
@@ -430,7 +433,32 @@ export default function LabPage({
 
           {careerSub === 'interview' && (
             <div className="space-y-3">
-              <div className="text-[11px] font-bold tracking-wider uppercase text-slate-400 px-1">
+              {/* Unlocked Secret Interview Tips Collection (Variable Rewards) */}
+              <div className="flex items-center justify-between px-1">
+                <span className="text-[11px] font-bold tracking-wider uppercase text-amber-600 inline-flex items-center gap-1">
+                  <Sparkles className="w-3.5 h-3.5" /> Koleksi Tips Rahasia ({unlockedTips.length}/{SECRET_INTERVIEW_TIPS.length})
+                </span>
+              </div>
+              <div className="bg-white rounded-2xl p-4 border border-slate-200 space-y-2.5">
+                {unlockedTips.length === 0 ? (
+                  <div className="text-center py-2">
+                    <Lock className="w-5 h-5 text-slate-400 mx-auto mb-1.5" />
+                    <div className="text-xs font-bold text-ink">Belum ada Tips Rahasia terbuka</div>
+                    <p className="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
+                      Tuntaskan 3 tantangan SQL/Excel Lab atau capai kelipatan streak 3 hari untuk membuka Kartu Kejutan!
+                    </p>
+                  </div>
+                ) : (
+                  SECRET_INTERVIEW_TIPS.filter((t) => unlockedTips.includes(t.id)).map((tip) => (
+                    <div key={tip.id} className="p-3 rounded-xl bg-amber-50 border border-amber-200">
+                      <div className="text-xs font-extrabold text-amber-900">{tip.title}</div>
+                      <p className="text-xs text-amber-900/90 mt-1 leading-relaxed">{tip.body}</p>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              <div className="text-[11px] font-bold tracking-wider uppercase text-slate-400 px-1 pt-1">
                 Jawaban Interview (Metode STAR)
               </div>
               {INTERVIEWS.map((item) => (

@@ -98,13 +98,11 @@ export interface CheatItem {
 }
 
 export const LEVELS: LevelInfo[] = [
-  { lv: 1, minXp: 0, title: 'Retail Rookie' },
-  { lv: 2, minXp: 150, title: 'Excel Explorer' },
-  { lv: 3, minXp: 350, title: 'Formula Builder' },
-  { lv: 4, minXp: 600, title: 'SQL Detective' },
-  { lv: 5, minXp: 900, title: 'BI Designer' },
-  { lv: 6, minXp: 1250, title: 'Portfolio Maker' },
-  { lv: 7, minXp: 1650, title: 'Job-Ready Analyst' },
+  { lv: 1, minXp: 0, title: 'Data Rookie' },
+  { lv: 2, minXp: 150, title: 'Excel Ninja' },
+  { lv: 3, minXp: 400, title: 'SQL Explorer' },
+  { lv: 4, minXp: 800, title: 'Dashboard Pro' },
+  { lv: 5, minXp: 1400, title: 'Job Ready' },
 ];
 
 export const PHASES: PhaseInfo[] = [

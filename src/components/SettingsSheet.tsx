@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { X, Download, Upload, Bell, Volume2, KeyRound, User, Globe, Moon, Sun, RefreshCw, Sparkles } from 'lucide-react';
-import { AppState, addDaysKey, todayKey, UserProfile } from '../hooks/useAppState';
+import { X, Download, Upload, Bell, Volume2, KeyRound, User, Globe, Moon, Sun, RefreshCw, Sparkles, Palette } from 'lucide-react';
+import { AccentTheme, AppState, AvatarId, addDaysKey, todayKey, UserProfile } from '../hooks/useAppState';
 import { SCHEDULE_PROFILES, ScheduleStatus, SHIFTS, ShiftKey } from '../data/curriculum';
 import { SPRINT_MONTH_OPTIONS, SPRINT_PLANS, TargetMonths } from '../data/roadmapPlans';
 import { hapticTap, playChime, scheduleDailyReminder } from '../utils/native';
 import { APP_VERSION } from '../utils/updateChecker';
+import AvatarIcon, { AVATAR_OPTIONS } from './AvatarIcon';
 
 interface Props {
   open: boolean;
@@ -29,6 +30,12 @@ const SCHEDULE_LIST: ScheduleStatus[] = [
   'full_belajar',
 ];
 
+const ACCENT_OPTIONS: { id: AccentTheme; label: string; swatch: string }[] = [
+  { id: 'indigo', label: 'Indigo', swatch: 'bg-[#4F46E5]' },
+  { id: 'emerald', label: 'Emerald', swatch: 'bg-[#059669]' },
+  { id: 'amber', label: 'Amber', swatch: 'bg-[#D97706]' },
+];
+
 export default function SettingsSheet({
   open,
   state,
@@ -44,6 +51,9 @@ export default function SettingsSheet({
   notify,
 }: Props) {
   const [name, setName] = useState(state.profile.name);
+  const [avatar, setAvatar] = useState<AvatarId>(state.profile.avatar);
+  const [accent, setAccent] = useState<AccentTheme>(state.profile.accent);
+  const [motto, setMotto] = useState(state.profile.motto);
   const [scheduleStatus, setScheduleStatus] = useState<ScheduleStatus>(state.profile.scheduleStatus);
   const [targetMonths, setTargetMonths] = useState<TargetMonths>(state.profile.targetMonths);
   const [targetDate, setTargetDate] = useState(state.profile.targetDate);
@@ -55,6 +65,9 @@ export default function SettingsSheet({
   useEffect(() => {
     if (open) {
       setName(state.profile.name);
+      setAvatar(state.profile.avatar);
+      setAccent(state.profile.accent);
+      setMotto(state.profile.motto);
       setScheduleStatus(state.profile.scheduleStatus);
       setTargetMonths(state.profile.targetMonths);
       setTargetDate(state.profile.targetDate);
@@ -170,17 +183,76 @@ export default function SettingsSheet({
         </div>
 
         {/* Profil & Target Belajar */}
-        <div className="p-4 rounded-2xl bg-surface border border-neutral-200 mb-4">
+        <div className="p-4 rounded-2xl bg-surface border border-slate-200 mb-4">
           <div className="flex items-center gap-2 text-xs font-bold text-ink mb-2.5">
-            <User className="w-4 h-4" /> Profil &amp; Target Belajar
+            <User className="w-4 h-4 text-indigo-600" /> Profil, Tema Aksen &amp; Target
           </div>
           <input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Nama panggilan"
-            className="w-full rounded-xl bg-white border border-neutral-200 px-3 py-2 text-xs mb-2 outline-none focus:border-ink"
+            className="w-full h-10 rounded-xl bg-white border border-slate-200 px-3 text-xs mb-2.5 outline-none focus:border-indigo-500"
           />
+
+          {/* Avatar Picker */}
+          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Avatar Profil</div>
+          <div className="grid grid-cols-6 gap-1.5 mb-2.5">
+            {AVATAR_OPTIONS.map((av) => {
+              const active = avatar === av.id;
+              return (
+                <button
+                  key={av.id}
+                  type="button"
+                  onClick={() => { hapticTap(); setAvatar(av.id); }}
+                  aria-label={av.label}
+                  className={`h-10 rounded-xl border flex items-center justify-center ${
+                    active ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-500 border-slate-200'
+                  }`}
+                >
+                  <AvatarIcon id={av.id} className="w-4 h-4" />
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Accent Color Picker */}
+          <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+            <Palette className="w-3 h-3" /> Warna Aksen Utama
+          </div>
+          <div className="grid grid-cols-3 gap-1.5 mb-2.5">
+            {ACCENT_OPTIONS.map((opt) => {
+              const active = accent === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => {
+                    hapticTap();
+                    setAccent(opt.id);
+                    onSaveProfile({ accent: opt.id });
+                  }}
+                  className={`h-10 rounded-xl border px-2 text-xs font-bold flex items-center justify-center gap-1.5 ${
+                    active ? 'bg-indigo-50 border-indigo-500 text-indigo-700' : 'bg-white border-slate-200 text-slate-600'
+                  }`}
+                >
+                  <span className={`w-3 h-3 rounded-full ${opt.swatch}`} />
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Motto Pribadi */}
+          <input
+            type="text"
+            value={motto}
+            onChange={(e) => setMotto(e.target.value)}
+            placeholder="Motto pribadi (mis: Resign & Kerja Data Analyst 2027)"
+            maxLength={70}
+            className="w-full h-10 rounded-xl bg-white border border-slate-200 px-3 text-xs mb-2.5 outline-none focus:border-indigo-500"
+          />
+
           <div className="flex flex-wrap gap-1.5 mb-2.5">
             {SCHEDULE_LIST.map((key) => (
               <button
@@ -244,15 +316,18 @@ export default function SettingsSheet({
             onClick={() =>
               onSaveProfile({
                 name: name.trim() || 'Analis',
+                avatar,
+                accent,
+                motto: motto.trim(),
                 scheduleStatus,
                 targetMonths,
                 targetDate,
                 targetGoal: targetGoal.trim() || 'Target Siap Kerja Data Analyst',
               })
             }
-            className="w-full h-10 rounded-xl bg-ink text-white text-xs font-bold active:scale-[0.98] transition"
+            className="w-full h-11 rounded-xl bg-indigo-600 text-white text-xs font-extrabold active:scale-[0.98] transition"
           >
-            Simpan Profil &amp; Target
+            Simpan Profil &amp; Tema
           </button>
         </div>
 
@@ -334,7 +409,7 @@ export default function SettingsSheet({
         <div className="p-4 rounded-2xl bg-surface border border-slate-200 mb-4">
           <div className="text-xs font-bold text-ink mb-1">Cadangan Progres Lengkap (100%)</div>
           <p className="text-[11px] text-slate-500 mb-3 leading-relaxed">
-            Menyimpan profil, durasi Sprint, XP, streak &amp; freeze, Dark Mode, Perlu Diulang, Portofolio, dan Job Tracker (tanpa API Key).
+            Menyimpan 100% state: profil, warna aksen, avatar, motto, durasi Sprint, rank/XP, streak &amp; freeze, Dark Mode, Perlu Diulang, Tips Rahasia, Portofolio, &amp; Job Tracker (tanpa API Key).
           </p>
           <button
             onClick={exportJson}

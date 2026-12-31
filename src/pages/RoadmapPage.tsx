@@ -20,6 +20,7 @@ interface Props {
   roadmapPhases: PhaseInfo[];
   sprintPlan: SprintPlanInfo;
   targetDate: string;
+  endowedClaimed: boolean;
   activeWeek: WeekItem;
   isWeekDone: (w: WeekItem) => boolean;
   weekDoneCount: (w: WeekItem) => number;
@@ -39,6 +40,7 @@ export default function RoadmapPage({
   roadmapPhases,
   sprintPlan,
   targetDate,
+  endowedClaimed,
   activeWeek,
   isWeekDone,
   weekDoneCount,
@@ -54,7 +56,11 @@ export default function RoadmapPage({
 
   const totalTasks = roadmapWeeks.reduce((a, w) => a + w.tasks.length, 0);
   const doneTasks = roadmapWeeks.reduce((a, w) => a + weekDoneCount(w), 0);
-  const pct = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
+  const pct = totalTasks > 0
+    ? endowedClaimed
+      ? Math.min(100, Math.round(10 + (doneTasks / totalTasks) * 90))
+      : Math.round((doneTasks / totalTasks) * 100)
+    : 0;
 
   return (
     <div className="space-y-5 animate-fade-in">

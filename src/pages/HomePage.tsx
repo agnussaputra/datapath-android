@@ -15,12 +15,17 @@ import {
   Clock,
   ChevronRight,
   Target,
+  Award,
+  CalendarCheck,
+  Trophy,
 } from 'lucide-react';
 import { AppState, getLevel, todayKey } from '../hooks/useAppState';
 import { DAILY_QUESTS, SCHEDULE_PROFILES, SHIFTS, ShiftKey, WeekItem } from '../data/curriculum';
 import { SprintPlanInfo } from '../data/roadmapPlans';
 import { getTodayStudyCase } from '../data/dailyCases';
+import { COMMITMENT_MESSAGES } from '../data/surpriseRewards';
 import { hapticTap } from '../utils/native';
+import AvatarIcon from '../components/AvatarIcon';
 
 interface Props {
   state: AppState;
@@ -30,11 +35,13 @@ interface Props {
   isTaskDone: (weekId: number, idx: number) => boolean;
   weekDoneCount: (w: WeekItem) => number;
   onSetShift: (s: ShiftKey) => void;
+  onCommitShift: (s: ShiftKey) => void;
   onOpenLesson: (w: WeekItem) => void;
   onOpenFocus: () => void;
   onGoRoadmap: () => void;
   onOpenSettings: () => void;
   onOpenRecap: () => void;
+  onOpenSessionComplete: () => void;
   onOpenExcelGuide: () => void;
   onOpenReview: () => void;
   onAnswerDailyCase: (dateKey: string, picked: number, correct: boolean) => void;
@@ -55,17 +62,20 @@ export default function HomePage({
   isTaskDone,
   weekDoneCount,
   onSetShift,
+  onCommitShift,
   onOpenLesson,
   onOpenFocus,
   onGoRoadmap,
   onOpenSettings,
   onOpenRecap,
+  onOpenSessionComplete,
   onOpenExcelGuide,
   onOpenReview,
   onAnswerDailyCase,
   notify,
 }: Props) {
   const [cd, setCd] = useState({ d: 0, h: 0, m: 0, passed: false });
+  const [editingCommitment, setEditingCommitment] = useState(false);
   const tk = todayKey();
   const dailyCase = getTodayStudyCase(tk);
   const caseRecord = state.dailyCaseDone[tk];
@@ -93,10 +103,20 @@ export default function HomePage({
 
   const totalTasks = roadmapWeeks.reduce((a, w) => a + w.tasks.length, 0);
   const doneTasks = roadmapWeeks.reduce((a, w) => a + weekDoneCount(w), 0);
-  const pct = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
-  const { cur } = getLevel(state.xp);
+  // Endowed Progress Effect: +10% starting momentum after onboarding
+  const pct = totalTasks > 0
+    ? state.endowedClaimed
+      ? Math.min(100, Math.round(10 + (doneTasks / totalTasks) * 90))
+      : Math.round((doneTasks / totalTasks) * 100)
+    : 0;
+  const { cur, next } = getLevel(state.xp);
+  const xpToNextRank = next ? Math.max(0, next.minXp - state.xp) : 0;
+  const rankPct = next
+    ? Math.min(100, Math.max(6, Math.round(((state.xp - cur.minXp) / (next.minXp - cur.minXp)) * 100)))
+    : 100;
   const scheduleInfo = SCHEDULE_PROFILES[state.profile.scheduleStatus];
   const displayName = state.profile.name || 'Analis';
+  const committedToday = state.dailyCommitment?.date === tk ? state.dailyCommitment : null;
 
   const nextTaskIdx = activeWeek.tasks.findIndex((_, i) => !isTaskDone(activeWeek.id, i));
   const nextTaskText = nextTaskIdx >= 0 ? activeWeek.tasks[nextTaskIdx] : activeWeek.deliverable;
@@ -167,13 +187,23 @@ export default function HomePage({
 
   return (
     <div className="space-y-4 animate-fade-in">
-      {/* 1. Duolingo-style Top Greeting + 2 Compact Status Pills (Streak & XP) */}
-      <div className="flex items-center justify-between gap-2">
-        <div className="min-w-0">
-          <h2 className="text-base font-extrabold text-ink truncate">Halo, {displayName}</h2>
-          <p className="text-xs text-slate-500 truncate">
-            {scheduleInfo.shortLabel} · {sprintPlan.shortLabel}
-          </p>
+      {/* 1. IKEA Effect Avatar + Greeting + Motto + 2 Status Pills (Streak & XP) */}
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <motion.button
+            whileTap={{ scale: 0.94 }}
+            onClick={() => { hapticTap(); onOpenSettings(); }}
+            aria-label="Edit profil dan avatar"
+            className="w-11 h-11 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-600 flex items-center justify-center shrink-0"
+          >
+            <AvatarIcon id={state.profile.avatar} className="w-5 h-5" />
+          </motion.button>
+          <div className="min-w-0">
+            <h2 className="text-base font-extrabold text-ink truncate">Halo, {displayName}</h2>
+            <p className="text-xs text-slate-500 truncate">
+              {state.profile.motto ? `"${state.profile.motto}"` : `${scheduleInfo.shortLabel} · ${sprintPlan.shortLabel}`}
+            </p>
+          </div>
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
@@ -220,6 +250,92 @@ export default function HomePage({
         </div>
       </div>
 
+      {/* 1b. Implementation Intention: Daily Shift Commitment Card */}
+      {(!committedToday || editingCommitment) ? (
+        <div className="bg-white rounded-2xl p-4 border border-indigo-200 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <CalendarCheck className="w-4 h-4" />
+              </div>
+              <div>
+                <div className="text-xs font-extrabold text-ink">Jadwalmu hari ini apa?</div>
+                <div className="text-[11px] text-slate-500">Bantu siapkan komitmen jam belajarmu hari ini</div>
+              </div>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {([
+              { id: 'pagi', label: 'Shift Pagi' },
+              { id: 'siang', label: 'Shift Siang' },
+              { id: 'off', label: 'Libur / Off' },
+              { id: 'ujian', label: 'Kuliah / Umum' },
+            ] as { id: ShiftKey; label: string }[]).map((opt) => (
+              <motion.button
+                key={opt.id}
+                whileTap={{ scale: 0.96 }}
+                onClick={() => {
+                  onCommitShift(opt.id);
+                  setEditingCommitment(false);
+                }}
+                className="h-11 rounded-xl bg-surface border border-slate-200 text-xs font-bold text-ink hover:border-indigo-500 active:bg-indigo-50 transition"
+              >
+                {opt.label}
+              </motion.button>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="bg-indigo-50 border border-indigo-200 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <CalendarCheck className="w-4 h-4 text-indigo-600 shrink-0" />
+            <p className="text-xs font-bold text-indigo-700 leading-snug">
+              {COMMITMENT_MESSAGES[committedToday.shift]?.message}
+            </p>
+          </div>
+          <button
+            onClick={() => { hapticTap(); setEditingCommitment(true); }}
+            className="text-[11px] font-bold text-indigo-600 underline shrink-0"
+          >
+            Ubah
+          </button>
+        </div>
+      )}
+
+      {/* 1c. Goal-Gradient Effect: Rank Badge + Mini Progress Bar */}
+      <div className="bg-white rounded-2xl p-3.5 border border-slate-200">
+        <div className="flex items-center justify-between gap-2 mb-2">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center shrink-0">
+              <Award className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                Pangkat · Level {cur.lv}
+              </div>
+              <div className="text-sm font-extrabold text-ink leading-tight">{cur.title}</div>
+            </div>
+          </div>
+          <span className="text-xs font-mono font-extrabold text-indigo-600">
+            {next ? `${state.xp}/${next.minXp} XP` : 'MAX RANK'}
+          </span>
+        </div>
+
+        <div className="h-2 bg-muted rounded-full overflow-hidden">
+          <motion.div
+            initial={false}
+            animate={{ width: `${rankPct}%` }}
+            transition={{ type: 'spring', stiffness: 140, damping: 20 }}
+            className="h-full bg-indigo-600 rounded-full"
+          />
+        </div>
+        <div className="text-[11px] font-semibold text-slate-500 mt-1.5">
+          {next
+            ? `Kurang ${xpToNextRank} XP lagi untuk naik ke ${next.title}!`
+            : 'Selamat! Kamu sudah mencapai pangkat tertinggi: Job Ready!'}
+        </div>
+      </div>
+
       {/* 2. Hero Card "Target Hari Ini" (Duolingo CTA + Apple Health Progress + Zeigarnik) */}
       <div className="rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white p-5 border border-indigo-500/30">
         <div className="flex items-center justify-between gap-2 mb-3">
@@ -242,10 +358,12 @@ export default function HomePage({
           <span>{zeigarnikText}</span>
         </div>
 
-        {/* Thick Progress Bar with Subtle Shimmer */}
+        {/* Thick Progress Bar with Subtle Shimmer + Endowed Progress Badge */}
         <div className="mt-4">
           <div className="flex items-center justify-between text-xs font-bold mb-1.5">
-            <span className="text-indigo-100">Progres Sprint {sprintPlan.months} Bulan</span>
+            <span className="text-indigo-100">
+              Progres Sprint {sprintPlan.months} Bln{state.endowedClaimed && doneTasks === 0 ? ' (Modal Awal +10%)' : ''}
+            </span>
             <span className="font-mono">{pct}% ({doneTasks}/{totalTasks})</span>
           </div>
           <div className="h-3 bg-white/20 rounded-full overflow-hidden">
@@ -400,13 +518,23 @@ export default function HomePage({
         </div>
       </div>
 
-      {/* 5. Daily Quests */}
+      {/* 5. Daily Quests + Peak-End Trigger */}
       <div className="bg-white rounded-2xl p-4 border border-slate-200">
         <div className="flex items-center justify-between mb-2">
           <span className="text-sm font-extrabold text-ink">Misi Harian</span>
-          <span className="text-xs font-mono font-bold text-slate-500">
-            {DAILY_QUESTS.filter((q) => state.dailyQuests.done[q.id]).length}/{DAILY_QUESTS.length}
-          </span>
+          <div className="flex items-center gap-2">
+            {questsLeft === 0 && (
+              <button
+                onClick={() => { hapticTap(); onOpenSessionComplete(); }}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold"
+              >
+                <Trophy className="w-3 h-3" /> Sesi Tuntas
+              </button>
+            )}
+            <span className="text-xs font-mono font-bold text-slate-500">
+              {doneQuestsCount}/{DAILY_QUESTS.length}
+            </span>
+          </div>
         </div>
         <div className="divide-y divide-slate-100">
           {DAILY_QUESTS.map((q) => {

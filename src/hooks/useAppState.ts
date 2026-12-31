@@ -10,7 +10,11 @@ import {
   WeekItem,
 } from '../data/curriculum';
 import { getRoadmapConfig, SPRINT_PLANS, TargetMonths } from '../data/roadmapPlans';
+import { COMMITMENT_MESSAGES, SurpriseReward } from '../data/surpriseRewards';
 import { fireConfetti, hapticSuccess, playChime } from '../utils/native';
+
+export type AccentTheme = 'indigo' | 'emerald' | 'amber';
+export type AvatarId = 'rocket' | 'chart' | 'laptop' | 'star' | 'compass' | 'brain';
 
 export interface UserProfile {
   name: string;
@@ -18,6 +22,9 @@ export interface UserProfile {
   targetMonths: TargetMonths;
   targetDate: string; // YYYY-MM-DD
   targetGoal: string;
+  accent: AccentTheme;
+  avatar: AvatarId;
+  motto: string;
   onboarded: boolean;
 }
 
@@ -55,10 +62,21 @@ export interface JobApplication {
   notes: string;
 }
 
+export interface DailyCommitment {
+  date: string;
+  shift: ShiftKey;
+}
+
 export interface AppState {
   profile: UserProfile;
   darkMode: boolean;
   effectsEnabled: boolean;
+  endowedClaimed: boolean;
+  labChallengeStreak: number;
+  lastStreakRewardAt: number;
+  unlockedTips: string[];
+  dailyCommitment: DailyCommitment | null;
+  sessionClosedDate: string;
   shift: ShiftKey;
   streak: number;
   lastActiveDate: string;
@@ -114,6 +132,18 @@ function daysBetweenKeys(fromKey: string, toKey: string): number {
   return Math.round((b - a) / 86400000);
 }
 
+function parseAccent(val: unknown): AccentTheme {
+  if (val === 'indigo' || val === 'emerald' || val === 'amber') return val;
+  return 'indigo';
+}
+
+function parseAvatar(val: unknown): AvatarId {
+  if (val === 'rocket' || val === 'chart' || val === 'laptop' || val === 'star' || val === 'compass' || val === 'brain') {
+    return val;
+  }
+  return 'rocket';
+}
+
 function defaultProfile(): UserProfile {
   return {
     name: '',
@@ -121,6 +151,9 @@ function defaultProfile(): UserProfile {
     targetMonths: 4,
     targetDate: addDaysKey(SPRINT_PLANS[4].days),
     targetGoal: 'Target Siap Kerja Data Analyst',
+    accent: 'indigo',
+    avatar: 'rocket',
+    motto: '',
     onboarded: false,
   };
 }
@@ -187,6 +220,9 @@ function loadInitialState(): AppState {
       targetGoal: typeof rawProfile.targetGoal === 'string' && rawProfile.targetGoal.trim()
         ? rawProfile.targetGoal
         : fallbackProfile.targetGoal,
+      accent: parseAccent(rawProfile.accent),
+      avatar: parseAvatar(rawProfile.avatar),
+      motto: typeof rawProfile.motto === 'string' ? rawProfile.motto : '',
       onboarded: Boolean(rawProfile.onboarded),
     };
 
@@ -205,6 +241,15 @@ function loadInitialState(): AppState {
       profile,
       darkMode: Boolean(raw.darkMode),
       effectsEnabled: raw.effectsEnabled !== undefined ? Boolean(raw.effectsEnabled) : true,
+      endowedClaimed: Boolean(raw.endowedClaimed || profile.onboarded),
+      labChallengeStreak: typeof raw.labChallengeStreak === 'number' ? raw.labChallengeStreak : 0,
+      lastStreakRewardAt: typeof raw.lastStreakRewardAt === 'number' ? raw.lastStreakRewardAt : 0,
+      unlockedTips: Array.isArray(raw.unlockedTips) ? raw.unlockedTips : [],
+      dailyCommitment:
+        raw.dailyCommitment && typeof raw.dailyCommitment.date === 'string' && raw.dailyCommitment.shift
+          ? raw.dailyCommitment
+          : null,
+      sessionClosedDate: typeof raw.sessionClosedDate === 'string' ? raw.sessionClosedDate : '',
       shift: raw.shift || 'pagi',
       streak: raw.streak || 0,
       lastActiveDate: typeof raw.lastActiveDate === 'string' ? raw.lastActiveDate : '',
@@ -237,6 +282,12 @@ function loadInitialState(): AppState {
       profile: fallbackProfile,
       darkMode: false,
       effectsEnabled: true,
+      endowedClaimed: false,
+      labChallengeStreak: 0,
+      lastStreakRewardAt: 0,
+      unlockedTips: [],
+      dailyCommitment: null,
+      sessionClosedDate: '',
       shift: 'pagi',
       streak: 0,
       lastActiveDate: '',
@@ -318,7 +369,16 @@ function withDailyActivity(
   };
 }
 
-export function useAppState(notify: (msg: string) => void, onXpGain?: (amount: number) => void) {
+export interface AppStateCallbacks {
+  onXpGain?: (amount: number) => void;
+  onTriggerSurprise?: (reason: string) => void;
+  onDailyComplete?: () => void;
+}
+
+export function useAppState(notify: (msg: string) => void, callbacks?: AppStateCallbacks) {
+  const onXpGain = callbacks?.onXpGain;
+  const onTriggerSurprise = callbacks?.onTriggerSurprise;
+  const onDailyComplete = callbacks?.onDailyComplete;
   const [state, setState] = useState<AppState>(loadInitialState);
   const freezeCheckedRef = useRef(false);
 
@@ -370,6 +430,15 @@ export function useAppState(notify: (msg: string) => void, onXpGain?: (amount: n
       return freeze !== prev.streakFreeze ? { ...prev, streakFreeze: freeze } : prev;
     });
   }, [notify]);
+
+  // Trigger Variable Reward Surprise Card on every 3-day streak milestone (3, 6, 9, ...)
+  useEffect(() => {
+    if (state.streak >= 3 && state.streak % 3 === 0 && state.streak > state.lastStreakRewardAt) {
+      const milestone = state.streak;
+      setState((prev) => ({ ...prev, lastStreakRewardAt: milestone }));
+      onTriggerSurprise?.(`Streak ${milestone} Hari Tercapai!`);
+    }
+  }, [state.streak, state.lastStreakRewardAt, onTriggerSurprise]);
 
   const roadmapConfig = useMemo(
     () => getRoadmapConfig(state.profile.targetMonths),
@@ -438,6 +507,7 @@ export function useAppState(notify: (msg: string) => void, onXpGain?: (amount: n
   const markQuest = useCallback(
     (questId: string) => {
       let earnedBonus = 0;
+      let justFinishedAllDaily = false;
       setState((prev) => {
         const tk = todayKey();
         const dq = prev.dailyQuests.date === tk ? prev.dailyQuests : { date: tk, done: {} };
@@ -445,20 +515,29 @@ export function useAppState(notify: (msg: string) => void, onXpGain?: (amount: n
         const q = DAILY_QUESTS.find((x) => x.id === questId);
         const bonus = q ? q.xp : 0;
         earnedBonus = bonus;
+        const nextDone = { ...dq.done, [questId]: true };
+        const allDoneNow = DAILY_QUESTS.every((item) => Boolean(nextDone[item.id]));
+        if (allDoneNow && prev.sessionClosedDate !== tk) {
+          justFinishedAllDaily = true;
+        }
         notify(`+${bonus} XP · Target harian selesai`);
         const updated = withDailyActivity(prev, { xpDelta: bonus, activityDelta: 1 });
         return {
           ...updated,
-          dailyQuests: { date: tk, done: { ...dq.done, [questId]: true } },
+          sessionClosedDate: justFinishedAllDaily ? tk : prev.sessionClosedDate,
+          dailyQuests: { date: tk, done: nextDone },
         };
       });
       if (earnedBonus > 0) {
         onXpGain?.(earnedBonus);
         hapticSuccess();
-        fireConfetti('small');
+        fireConfetti(justFinishedAllDaily ? 'big' : 'small');
+      }
+      if (justFinishedAllDaily) {
+        window.setTimeout(() => onDailyComplete?.(), 550);
       }
     },
-    [notify, onXpGain]
+    [notify, onXpGain, onDailyComplete]
   );
 
   const toggleTask = useCallback(
@@ -502,24 +581,82 @@ export function useAppState(notify: (msg: string) => void, onXpGain?: (amount: n
 
   const saveProfile = useCallback(
     (patch: Partial<UserProfile>, nextShift?: ShiftKey) => {
+      let grantedEndowed = false;
       setState((prev) => {
         const merged: UserProfile = {
           ...prev.profile,
           ...patch,
           name: (patch.name ?? prev.profile.name).trim(),
+          motto: (patch.motto ?? prev.profile.motto).trim(),
           targetGoal: (patch.targetGoal ?? prev.profile.targetGoal).trim() || 'Target Siap Kerja Data Analyst',
+          accent: patch.accent ?? prev.profile.accent,
+          avatar: patch.avatar ?? prev.profile.avatar,
           onboarded: true,
         };
+        if (!prev.endowedClaimed) {
+          grantedEndowed = true;
+          const boosted = withDailyActivity(
+            { ...prev, profile: merged, shift: nextShift || prev.shift, endowedClaimed: true },
+            { xpDelta: 25, minutesDelta: 5, activityDelta: 1 }
+          );
+          return boosted;
+        }
         return {
           ...prev,
           profile: merged,
           shift: nextShift || prev.shift,
         };
       });
-      const displayName = patch.name?.trim();
-      notify(displayName ? `Profil ${displayName} tersimpan` : 'Profil belajar tersimpan');
+      if (grantedEndowed) {
+        onXpGain?.(25);
+        hapticSuccess();
+        playChime();
+        fireConfetti('big');
+        notify('Langkah Awal Selesai (+10%) · Bonus +25 XP!');
+      } else {
+        const displayName = patch.name?.trim();
+        notify(displayName ? `Profil ${displayName} tersimpan` : 'Profil belajar tersimpan');
+      }
+    },
+    [notify, onXpGain]
+  );
+
+  const commitTodayShift = useCallback(
+    (shift: ShiftKey) => {
+      const tk = todayKey();
+      setState((prev) => ({
+        ...prev,
+        shift,
+        dailyCommitment: { date: tk, shift },
+      }));
+      hapticSuccess();
+      const msg = COMMITMENT_MESSAGES[shift]?.message || 'Komitmen jadwal belajar hari ini tersimpan!';
+      notify(msg);
     },
     [notify]
+  );
+
+  const claimSurpriseReward = useCallback(
+    (reward: SurpriseReward) => {
+      if (reward.type === 'xp') {
+        hapticSuccess();
+        playChime();
+        fireConfetti('big');
+        addXp(reward.amount, 'Hadiah Kartu Kejutan!', 0, 0);
+      } else {
+        hapticSuccess();
+        playChime();
+        fireConfetti('small');
+        setState((prev) => ({
+          ...prev,
+          unlockedTips: prev.unlockedTips.includes(reward.tip.id)
+            ? prev.unlockedTips
+            : [reward.tip.id, ...prev.unlockedTips],
+        }));
+        notify('Tips Rahasia Interview tersimpan ke koleksi!');
+      }
+    },
+    [addXp, notify]
   );
 
   const toggleDarkMode = useCallback(() => {
@@ -598,41 +735,61 @@ export function useAppState(notify: (msg: string) => void, onXpGain?: (amount: n
 
   const markSqlSolved = useCallback((challengeId: string, xp: number) => {
     let firstTime = false;
+    let triggerSurprise = false;
     setState((prev) => {
       if (prev.sqlSolved[challengeId]) return prev;
       firstTime = true;
-      return { ...prev, sqlSolved: { ...prev.sqlSolved, [challengeId]: true } };
+      const nextCount = prev.labChallengeStreak + 1;
+      if (nextCount % 3 === 0) triggerSurprise = true;
+      return {
+        ...prev,
+        sqlSolved: { ...prev.sqlSolved, [challengeId]: true },
+        labChallengeStreak: nextCount,
+      };
     });
     if (firstTime) {
       hapticSuccess();
       fireConfetti('small');
       addXp(xp, 'Tantangan SQL tuntas', 8, 1);
+      if (triggerSurprise) {
+        window.setTimeout(() => onTriggerSurprise?.('3 Tantangan Lab Tuntas Berturut-turut!'), 650);
+      }
     } else {
       hapticSuccess();
       setState((prev) => withDailyActivity(prev, { minutesDelta: 3, correctDelta: 1, activityDelta: 1 }));
       notify('Jawaban SQL tepat!');
     }
     markQuest('q_quiz');
-  }, [addXp, markQuest, notify]);
+  }, [addXp, markQuest, notify, onTriggerSurprise]);
 
   const markExcelSolved = useCallback((exerciseId: string, xp: number) => {
     let firstTime = false;
+    let triggerSurprise = false;
     setState((prev) => {
       if (prev.excelSolved[exerciseId]) return prev;
       firstTime = true;
-      return { ...prev, excelSolved: { ...prev.excelSolved, [exerciseId]: true } };
+      const nextCount = prev.labChallengeStreak + 1;
+      if (nextCount % 3 === 0) triggerSurprise = true;
+      return {
+        ...prev,
+        excelSolved: { ...prev.excelSolved, [exerciseId]: true },
+        labChallengeStreak: nextCount,
+      };
     });
     if (firstTime) {
       hapticSuccess();
       fireConfetti('small');
       addXp(xp, 'Latihan Excel tuntas', 5, 1);
+      if (triggerSurprise) {
+        window.setTimeout(() => onTriggerSurprise?.('3 Tantangan Lab Tuntas Berturut-turut!'), 650);
+      }
     } else {
       hapticSuccess();
       setState((prev) => withDailyActivity(prev, { minutesDelta: 3, correctDelta: 1, activityDelta: 1 }));
       notify('Rumus Excel tepat!');
     }
     markQuest('q_quiz');
-  }, [addXp, markQuest, notify]);
+  }, [addXp, markQuest, notify, onTriggerSurprise]);
 
   const answerDailyCase = useCallback((dateKey: string, picked: number, correct: boolean) => {
     let firstTime = false;
@@ -843,10 +1000,28 @@ export function useAppState(notify: (msg: string) => void, onXpGain?: (amount: n
             typeof rawP.targetGoal === 'string' && rawP.targetGoal.trim()
               ? rawP.targetGoal
               : prev.profile.targetGoal,
+          accent: rawP.accent ? parseAccent(rawP.accent) : prev.profile.accent,
+          avatar: rawP.avatar ? parseAvatar(rawP.avatar) : prev.profile.avatar,
+          motto: typeof rawP.motto === 'string' ? rawP.motto : prev.profile.motto,
           onboarded: true,
         },
         darkMode: typeof parsed.darkMode === 'boolean' ? parsed.darkMode : prev.darkMode,
         effectsEnabled: typeof parsed.effectsEnabled === 'boolean' ? parsed.effectsEnabled : prev.effectsEnabled,
+        endowedClaimed: typeof parsed.endowedClaimed === 'boolean' ? parsed.endowedClaimed : true,
+        labChallengeStreak:
+          typeof parsed.labChallengeStreak === 'number' && Number.isFinite(parsed.labChallengeStreak)
+            ? parsed.labChallengeStreak
+            : prev.labChallengeStreak,
+        lastStreakRewardAt:
+          typeof parsed.lastStreakRewardAt === 'number' && Number.isFinite(parsed.lastStreakRewardAt)
+            ? parsed.lastStreakRewardAt
+            : prev.lastStreakRewardAt,
+        unlockedTips: Array.isArray(parsed.unlockedTips) ? parsed.unlockedTips : prev.unlockedTips,
+        dailyCommitment:
+          parsed.dailyCommitment && typeof parsed.dailyCommitment.date === 'string' && parsed.dailyCommitment.shift
+            ? parsed.dailyCommitment
+            : prev.dailyCommitment,
+        sessionClosedDate: typeof parsed.sessionClosedDate === 'string' ? parsed.sessionClosedDate : prev.sessionClosedDate,
         shift: parsed.shift || prev.shift,
         streak: typeof parsed.streak === 'number' && Number.isFinite(parsed.streak) ? parsed.streak : prev.streak,
         lastActiveDate: typeof parsed.lastActiveDate === 'string' ? parsed.lastActiveDate : prev.lastActiveDate,
@@ -892,6 +1067,8 @@ export function useAppState(notify: (msg: string) => void, onXpGain?: (amount: n
     weekDoneCount,
     toggleTask,
     saveProfile,
+    commitTodayShift,
+    claimSurpriseReward,
     toggleDarkMode,
     toggleEffects,
     setShift,

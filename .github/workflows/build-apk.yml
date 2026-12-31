@@ -34,8 +34,8 @@ jobs:
             npx cap add android
           fi
           npx cap sync android
-          sed -i 's/versionCode [0-9]\+/versionCode 5/' android/app/build.gradle
-          sed -i 's/versionName "[^"]*"/versionName "1.5.0"/' android/app/build.gradle
+          sed -i 's/versionCode [0-9]\+/versionCode 6/' android/app/build.gradle
+          sed -i 's/versionName "[^"]*"/versionName "1.6.0"/' android/app/build.gradle
 
       - name: Assemble Debug APK
         run: |

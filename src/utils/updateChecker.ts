@@ -1,4 +1,4 @@
-export const APP_VERSION = '1.5.0';
+export const APP_VERSION = '1.6.0';
 
 export const REMOTE_VERSION_URL =
   'https://raw.githubusercontent.com/agnussaputra/datapath-android/main/public/version.json';

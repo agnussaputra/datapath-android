@@ -3,7 +3,7 @@ import { App as CapApp } from '@capacitor/app';
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { Home, Map, FlaskConical, BookOpen, MessageSquare, Settings } from 'lucide-react';
 import { TabKey, WeekItem } from './data/curriculum';
-import { useAppState } from './hooks/useAppState';
+import { getLevel, todayKey, useAppState } from './hooks/useAppState';
 import { hapticTap, initNativeStatusBar, isNative, setEffectsEnabled } from './utils/native';
 import { APP_VERSION, checkAppUpdate, UpdateInfo } from './utils/updateChecker';
 import HomePage from './pages/HomePage';
@@ -19,6 +19,8 @@ import WeeklyRecapModal from './components/WeeklyRecapModal';
 import UpdateModal from './components/UpdateModal';
 import ErrorBoundary from './components/ErrorBoundary';
 import FloatingXP, { XpBurst } from './components/FloatingXP';
+import SurpriseCardModal from './components/SurpriseCardModal';
+import SessionCompleteModal from './components/SessionCompleteModal';
 
 function AppShell() {
   const [tab, setTab] = useState<TabKey>('home');
@@ -28,6 +30,8 @@ function AppShell() {
   const [focusOpen, setFocusOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [recapOpen, setRecapOpen] = useState(false);
+  const [surpriseReason, setSurpriseReason] = useState<string | null>(null);
+  const [sessionCompleteOpen, setSessionCompleteOpen] = useState(false);
   const [updateInfo, setUpdateInfo] = useState<UpdateInfo | null>(null);
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [openedWeekId, setOpenedWeekId] = useState<number | null>(null);
@@ -63,6 +67,8 @@ function AppShell() {
     weekDoneCount,
     toggleTask,
     saveProfile,
+    commitTodayShift,
+    claimSurpriseReward,
     toggleDarkMode,
     toggleEffects,
     setShift,
@@ -86,7 +92,11 @@ function AppShell() {
     saveApiSettings,
     saveRemoteDataUrl,
     importState,
-  } = useAppState(notify, triggerXpBurst);
+  } = useAppState(notify, {
+    onXpGain: triggerXpBurst,
+    onTriggerSurprise: (reason) => setSurpriseReason(reason),
+    onDailyComplete: () => setSessionCompleteOpen(true),
+  });
 
   const tabTitles: Record<TabKey, string> = {
     home: 'DataPath',
@@ -111,6 +121,11 @@ function AppShell() {
     setEffectsEnabled(state.effectsEnabled);
     document.documentElement.classList.toggle('no-motion', !state.effectsEnabled);
   }, [state.effectsEnabled]);
+
+  // Sync IKEA Effect Accent Theme
+  useEffect(() => {
+    document.documentElement.dataset.accent = state.profile.accent || 'indigo';
+  }, [state.profile.accent]);
 
   // Silent automatic update check on launch
   useEffect(() => {
@@ -148,6 +163,8 @@ function AppShell() {
     if (!isNative()) return;
     const sub = CapApp.addListener('backButton', () => {
       if (focusOpen) setFocusOpen(false);
+      else if (surpriseReason !== null) setSurpriseReason(null);
+      else if (sessionCompleteOpen) setSessionCompleteOpen(false);
       else if (recapOpen) setRecapOpen(false);
       else if (updateInfo !== null) setUpdateInfo(null);
       else if (openedWeekId !== null) setOpenedWeekId(null);
@@ -164,7 +181,7 @@ function AppShell() {
       }
     });
     return () => { sub.then((h) => h.remove()); };
-  }, [focusOpen, recapOpen, updateInfo, openedWeekId, settingsOpen, tab, notify]);
+  }, [focusOpen, surpriseReason, sessionCompleteOpen, recapOpen, updateInfo, openedWeekId, settingsOpen, tab, notify]);
 
   const openedWeek = openedWeekId !== null
     ? roadmapWeeks.find((w) => w.id === openedWeekId) || null
@@ -253,11 +270,13 @@ function AppShell() {
             isTaskDone={isTaskDone}
             weekDoneCount={weekDoneCount}
             onSetShift={setShift}
+            onCommitShift={commitTodayShift}
             onOpenLesson={openLesson}
             onOpenFocus={() => setFocusOpen(true)}
             onGoRoadmap={() => setTab('roadmap')}
             onOpenSettings={() => setSettingsOpen(true)}
             onOpenRecap={() => setRecapOpen(true)}
+            onOpenSessionComplete={() => setSessionCompleteOpen(true)}
             onOpenExcelGuide={handleOpenExcelGuide}
             onOpenReview={handleOpenReview}
             onAnswerDailyCase={answerDailyCase}
@@ -270,6 +289,7 @@ function AppShell() {
             roadmapPhases={roadmapPhases}
             sprintPlan={sprintPlan}
             targetDate={state.profile.targetDate}
+            endowedClaimed={state.endowedClaimed}
             activeWeek={activeWeek}
             isWeekDone={isWeekDone}
             weekDoneCount={weekDoneCount}
@@ -288,6 +308,7 @@ function AppShell() {
             excelSolved={state.excelSolved}
             portfolios={state.portfolios}
             jobApps={state.jobApps}
+            unlockedTips={state.unlockedTips}
             remoteDataUrl={state.remoteDataUrl}
             onQuizCorrect={markQuizCorrect}
             onQuizWrong={markQuizWrong}
@@ -419,6 +440,29 @@ function AppShell() {
       <UpdateModal
         info={updateInfo}
         onClose={() => setUpdateInfo(null)}
+      />
+
+      <SurpriseCardModal
+        reason={surpriseReason}
+        unlockedTips={state.unlockedTips}
+        onClaim={claimSurpriseReward}
+        onClose={() => setSurpriseReason(null)}
+      />
+
+      <SessionCompleteModal
+        open={sessionCompleteOpen}
+        name={state.profile.name}
+        todayXp={state.xpLog[todayKey()] || 0}
+        todayMinutes={state.minutesLog[todayKey()] || 0}
+        streak={state.streak}
+        rankTitle={getLevel(state.xp).cur.title}
+        tomorrowPreview={
+          activeWeek.tasks.find((_, i) => !isTaskDone(activeWeek.id, i)) ||
+          `Minggu ${Math.min(activeWeek.id + 1, roadmapWeeks.length)}: ${
+            roadmapWeeks.find((w) => w.id === activeWeek.id + 1)?.title || activeWeek.title
+          }`
+        }
+        onClose={() => setSessionCompleteOpen(false)}
       />
 
       <OnboardingModal

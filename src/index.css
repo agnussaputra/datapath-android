@@ -254,3 +254,92 @@ html.no-motion *::before,
 html.no-motion *::after {
   scroll-behavior: auto !important;
 }
+
+/* IKEA Effect: User-Selectable Accent Theme (Indigo default, Emerald, Amber) */
+html[data-accent="emerald"] .bg-indigo-600 {
+  background-color: #059669 !important;
+}
+html[data-accent="emerald"] .from-indigo-600 {
+  --tw-gradient-from: #059669 var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgb(5 150 105 / 0) var(--tw-gradient-to-position) !important;
+}
+html[data-accent="emerald"] .to-blue-600 {
+  --tw-gradient-to: #0D9488 var(--tw-gradient-to-position) !important;
+}
+html[data-accent="emerald"] .text-indigo-600,
+html[data-accent="emerald"] .text-indigo-700 {
+  color: #059669 !important;
+}
+html[data-accent="emerald"] .bg-indigo-50,
+html[data-accent="emerald"] .bg-indigo-50\/80 {
+  background-color: #ECFDF5 !important;
+}
+html[data-accent="emerald"] .border-indigo-200,
+html[data-accent="emerald"] .border-indigo-500 {
+  border-color: #10B981 !important;
+}
+html[data-accent="emerald"] .ring-indigo-100 {
+  --tw-ring-color: #D1FAE5 !important;
+}
+html.dark[data-accent="emerald"] .bg-indigo-50,
+html.dark[data-accent="emerald"] .bg-indigo-50\/80 {
+  background-color: rgba(16, 185, 129, 0.18) !important;
+}
+html.dark[data-accent="emerald"] .text-indigo-600,
+html.dark[data-accent="emerald"] .text-indigo-700 {
+  color: #6EE7B7 !important;
+}
+html.dark[data-accent="emerald"] .border-indigo-200,
+html.dark[data-accent="emerald"] .border-indigo-500 {
+  border-color: rgba(16, 185, 129, 0.45) !important;
+}
+html.dark[data-accent="emerald"] .ring-indigo-100 {
+  --tw-ring-color: rgba(16, 185, 129, 0.28) !important;
+}
+html.dark[data-accent="emerald"] .bg-white.text-indigo-600 {
+  color: #059669 !important;
+}
+
+html[data-accent="amber"] .bg-indigo-600 {
+  background-color: #D97706 !important;
+}
+html[data-accent="amber"] .from-indigo-600 {
+  --tw-gradient-from: #D97706 var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgb(217 119 6 / 0) var(--tw-gradient-to-position) !important;
+}
+html[data-accent="amber"] .to-blue-600 {
+  --tw-gradient-to: #EA580C var(--tw-gradient-to-position) !important;
+}
+html[data-accent="amber"] .text-indigo-600,
+html[data-accent="amber"] .text-indigo-700 {
+  color: #B45309 !important;
+}
+html[data-accent="amber"] .bg-indigo-50,
+html[data-accent="amber"] .bg-indigo-50\/80 {
+  background-color: #FFFBEB !important;
+}
+html[data-accent="amber"] .border-indigo-200,
+html[data-accent="amber"] .border-indigo-500 {
+  border-color: #F59E0B !important;
+}
+html[data-accent="amber"] .ring-indigo-100 {
+  --tw-ring-color: #FEF3C7 !important;
+}
+html.dark[data-accent="amber"] .bg-indigo-50,
+html.dark[data-accent="amber"] .bg-indigo-50\/80 {
+  background-color: rgba(245, 158, 11, 0.18) !important;
+}
+html.dark[data-accent="amber"] .text-indigo-600,
+html.dark[data-accent="amber"] .text-indigo-700 {
+  color: #FCD34D !important;
+}
+html.dark[data-accent="amber"] .border-indigo-200,
+html.dark[data-accent="amber"] .border-indigo-500 {
+  border-color: rgba(245, 158, 11, 0.45) !important;
+}
+html.dark[data-accent="amber"] .ring-indigo-100 {
+  --tw-ring-color: rgba(245, 158, 11, 0.28) !important;
+}
+html.dark[data-accent="amber"] .bg-white.text-indigo-600 {
+  color: #B45309 !important;
+}

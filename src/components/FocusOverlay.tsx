@@ -6,7 +6,7 @@ interface Props {
   open: boolean;
   missionLabel: string;
   onClose: () => void;
-  onFinish: () => void;
+  onFinish: (studiedMinutes: number) => void;
 }
 
 export default function FocusOverlay({ open, missionLabel, onClose, onFinish }: Props) {
@@ -21,7 +21,7 @@ export default function FocusOverlay({ open, missionLabel, onClose, onFinish }: 
         if (s <= 1) {
           clearInterval(id);
           setRunning(false);
-          onFinish();
+          onFinish(minutes);
           return 0;
         }
         return s - 1;
@@ -100,7 +100,12 @@ export default function FocusOverlay({ open, missionLabel, onClose, onFinish }: 
 
       <div className="max-w-md w-full mx-auto">
         <button
-          onClick={() => { setRunning(false); onFinish(); onClose(); }}
+          onClick={() => {
+            setRunning(false);
+            const elapsedMin = Math.round((totalSec - secLeft) / 60);
+            onFinish(elapsedMin >= 5 ? elapsedMin : minutes);
+            onClose();
+          }}
           className="w-full h-12 rounded-2xl border border-gold/60 text-gold font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95 transition"
         >
           <CheckCircle2 className="w-4 h-4" /> Selesai Belajar (+30 XP &amp; Streak)

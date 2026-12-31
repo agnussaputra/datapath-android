@@ -5,16 +5,16 @@ const config: CapacitorConfig = {
   appName: 'DataPath',
   webDir: 'dist',
   android: {
-    backgroundColor: '#FAF9F6',
+    backgroundColor: '#F8FAFC',
   },
   plugins: {
     StatusBar: {
       style: 'DARK',
-      backgroundColor: '#FAF9F6',
+      backgroundColor: '#F8FAFC',
     },
     LocalNotifications: {
       smallIcon: 'ic_stat_icon_config_sample',
-      iconColor: '#181818',
+      iconColor: '#4F46E5',
     },
   },
 };

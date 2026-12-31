@@ -1,0 +1,122 @@
+[
+  {
+    "cat": "EXCEL",
+    "q": "Dari 5.000 baris transaksi toko, kamu ingin menjumlahkan TOTAL OMZET khusus kategori \"Fresh\" pada bulan \"Desember\". Rumus paling tepat adalah:",
+    "opts": [
+      "=VLOOKUP(\"Fresh\", A:D, 4, FALSE)",
+      "=SUMIFS(Omzet, Kategori, \"Fresh\", Bulan, \"Desember\")",
+      "=COUNTIF(Kategori, \"Fresh\")",
+      "=AVERAGE(Omzet)"
+    ],
+    "ans": 1,
+    "exp": "SUMIFS dipakai untuk menjumlahkan angka dengan dua kriteria atau lebih sekaligus (Kategori = Fresh DAN Bulan = Desember)."
+  },
+  {
+    "cat": "SQL",
+    "q": "Kamu ingin menampilkan kategori produk yang total omzetnya di atas Rp50.000.000 setelah di-GROUP BY. Klausa SQL mana yang wajib digunakan?",
+    "opts": [
+      "WHERE SUM(sales) > 50000000",
+      "FILTER BY SUM(sales) > 50000000",
+      "HAVING SUM(sales) > 50000000",
+      "ORDER BY SUM(sales) > 50000000"
+    ],
+    "ans": 2,
+    "exp": "WHERE menyaring baris mentah sebelum pengelompokan. Untuk menyaring hasil agregasi (SUM, COUNT, AVG), wajib memakai HAVING."
+  },
+  {
+    "cat": "METRIK RETAIL",
+    "q": "Total omzet harian toko Rp24.000.000 dari 300 struk transaksi. Berapa Average Basket Size (rata-rata nilai per struk)?",
+    "opts": [
+      "Rp60.000",
+      "Rp80.000",
+      "Rp120.000",
+      "Rp72.000"
+    ],
+    "ans": 1,
+    "exp": "Basket Size = Total Omzet ÷ Jumlah Struk = Rp24.000.000 ÷ 300 = Rp80.000."
+  },
+  {
+    "cat": "SQL",
+    "q": "Ada tabel \"products\" (semua produk) dan \"sales\" (transaksi). Cara menemukan produk yang belum pernah laku (dead stock) adalah:",
+    "opts": [
+      "INNER JOIN antara products dan sales",
+      "LEFT JOIN dari products ke sales lalu WHERE sales.product_id IS NULL",
+      "CROSS JOIN kedua tabel",
+      "UNION ALL kedua tabel"
+    ],
+    "ans": 1,
+    "exp": "LEFT JOIN mempertahankan seluruh produk di tabel kiri. Produk tanpa transaksi akan memiliki nilai NULL di tabel kanan."
+  },
+  {
+    "cat": "EXCEL",
+    "q": "Apa keunggulan utama XLOOKUP dibanding VLOOKUP untuk pekerjaan laporan harian?",
+    "opts": [
+      "Bisa mencari ke kiri/kanan dan tidak rusak saat ada kolom baru disisipkan",
+      "VLOOKUP tidak bisa membaca angka desimal",
+      "XLOOKUP otomatis membuat Pivot Chart",
+      "VLOOKUP terbatas maksimal 100 baris"
+    ],
+    "ans": 0,
+    "exp": "VLOOKUP hanya mencari ke kanan dan nomor indeks kolomnya rentan bergeser jika struktur tabel berubah. XLOOKUP menyelesaikan keduanya."
+  },
+  {
+    "cat": "METRIK RETAIL",
+    "q": "Stok daging tercatat 100 kg di sistem, namun hasil stock opname fisik 94 kg karena susut/rusak. Berapa persentase Shrinkage-nya?",
+    "opts": [
+      "4%",
+      "6%",
+      "9,4%",
+      "16%"
+    ],
+    "ans": 1,
+    "exp": "Shrinkage (%) = ((Stok Sistem - Stok Fisik) ÷ Stok Sistem) × 100% = (6 ÷ 100) × 100% = 6%."
+  },
+  {
+    "cat": "VISUALISASI",
+    "q": "Jenis grafik paling tepat untuk membaca tren penjualan bulanan dari Januari hingga Desember adalah:",
+    "opts": [
+      "Pie Chart",
+      "Line Chart",
+      "Scatter Plot",
+      "Radar Chart"
+    ],
+    "ans": 1,
+    "exp": "Line Chart adalah standar utama untuk data deret waktu (time series) agar pola naik, turun, dan musiman terbaca instan."
+  },
+  {
+    "cat": "SQL",
+    "q": "Urutan penulisan klausa SQL yang benar secara sintaks adalah:",
+    "opts": [
+      "SELECT → WHERE → FROM → GROUP BY → ORDER BY",
+      "SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY",
+      "FROM → SELECT → GROUP BY → WHERE",
+      "SELECT → FROM → GROUP BY → WHERE → ORDER BY"
+    ],
+    "ans": 1,
+    "exp": "Urutan penulisan SQL yang valid selalu: SELECT → FROM → JOIN → WHERE → GROUP BY → HAVING → ORDER BY → LIMIT."
+  },
+  {
+    "cat": "EXCEL",
+    "q": "Nama produk di file CSV memiliki spasi ganda acak seperti \"  Daging   Sapi  \" yang membuat lookup gagal. Fungsi pembersihnya adalah:",
+    "opts": [
+      "=CLEAN()",
+      "=TRIM()",
+      "=LEFT()",
+      "=LEN()"
+    ],
+    "ans": 1,
+    "exp": "TRIM() menghapus spasi berlebih di awal, akhir, dan menormalkan spasi ganda di tengah teks menjadi satu spasi."
+  },
+  {
+    "cat": "INTERVIEW",
+    "q": "Saat HRD bertanya \"Mengapa ingin pindah dari operasional bisnis ke Data Analyst?\", jawaban paling meyakinkan adalah:",
+    "opts": [
+      "Ingin kerja di depan laptop saja karena lebih santai.",
+      "Karena gaji bidang data lebih tinggi.",
+      "Saya paham langsung masalah lapangan seperti stok, shrinkage, dan pola pelanggan; lalu saya mendalami Excel, SQL, BI, dan menyusun portofolio untuk memecahkan masalah bisnis itu dengan data.",
+      "Sekadar ingin mencoba bidang baru."
+    ],
+    "ans": 2,
+    "exp": "Gabungan domain knowledge (paham lapangan bisnis) + bukti teknis nyata (proyek portofolio) membuat kandidat jauh lebih menonjol."
+  }
+]

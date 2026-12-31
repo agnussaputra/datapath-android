@@ -1,12 +1,12 @@
 import React from 'react';
-import { X, ExternalLink, Check, MessageSquare } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { X, ExternalLink, Check, MessageSquare, Clock, Target } from 'lucide-react';
 import { WeekItem } from '../data/curriculum';
 import { hapticTap } from '../utils/native';
 
 interface Props {
   week: WeekItem | null;
-  doneTasks: Record<string, boolean>;
-  doneWeeks: Record<number, boolean>;
+  isTaskDone: (weekId: number, idx: number) => boolean;
   note: string;
   onClose: () => void;
   onToggleTask: (weekId: number, idx: number) => void;
@@ -16,8 +16,7 @@ interface Props {
 
 export default function LessonSheet({
   week,
-  doneTasks,
-  doneWeeks,
+  isTaskDone,
   note,
   onClose,
   onToggleTask,
@@ -36,10 +35,15 @@ export default function LessonSheet({
 
         <div className="flex items-start justify-between gap-3 mb-2">
           <div>
-            <span className="text-[10px] font-bold tracking-[0.16em] uppercase text-neutral-500">
-              Minggu {String(week.id).padStart(2, '0')} · {week.skill}
-            </span>
-            <h2 className="text-lg font-extrabold text-ink leading-snug mt-0.5">{week.title}</h2>
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-[10px] font-bold tracking-[0.16em] uppercase text-neutral-500">
+                Minggu {String(week.id).padStart(2, '0')} · {week.skill}
+              </span>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-muted text-ink font-mono text-[10px] font-bold">
+                <Clock className="w-3 h-3" /> {week.estHours}
+              </span>
+            </div>
+            <h2 className="text-lg font-extrabold text-ink leading-snug mt-1">{week.title}</h2>
           </div>
           <button
             onClick={onClose}
@@ -50,10 +54,18 @@ export default function LessonSheet({
           </button>
         </div>
 
-        <p className="text-xs text-neutral-600 leading-relaxed mb-5">{week.summary}</p>
+        {/* 1. Tujuan Minggu Ini */}
+        <div className="p-3.5 rounded-2xl bg-surface border border-neutral-200 mb-4">
+          <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-neutral-400 mb-1">
+            <Target className="w-3.5 h-3.5 text-ink" /> Tujuan Minggu Ini
+          </div>
+          <p className="text-xs font-semibold text-ink leading-relaxed">{week.goal}</p>
+          <p className="text-[11px] text-neutral-500 mt-1 leading-relaxed">{week.summary}</p>
+        </div>
 
+        {/* 2. Materi Gratis */}
         <div className="text-[10px] font-bold tracking-[0.15em] uppercase text-neutral-400 mb-2">
-          Belajar Di Mana (Gratis)
+          Materi Gratis (Link Aktif)
         </div>
         <div className="space-y-2 mb-5">
           {week.resources.map((r) => (
@@ -75,37 +87,42 @@ export default function LessonSheet({
           ))}
         </div>
 
+        {/* 3. Langkah Praktik Konkret */}
         <div className="text-[10px] font-bold tracking-[0.15em] uppercase text-neutral-400 mb-2">
-          Langkah Kerja (+20 XP per langkah)
+          Langkah Praktik Konkret (+20 XP / langkah)
         </div>
         <div className="space-y-2 mb-4">
           {week.tasks.map((t, idx) => {
-            const checked = Boolean(doneTasks[`w${week.id}_${idx}`] || doneWeeks[week.id]);
+            const checked = isTaskDone(week.id, idx);
             return (
-              <button
+              <motion.button
                 key={idx}
+                whileTap={{ scale: 0.97 }}
                 onClick={() => { hapticTap(); onToggleTask(week.id, idx); }}
                 className={`w-full text-left flex items-start gap-3 p-3 rounded-2xl border transition ${
                   checked ? 'bg-emerald-50/70 border-emerald-200' : 'bg-white border-neutral-200'
                 }`}
               >
-                <div
+                <motion.div
+                  animate={checked ? { scale: [0.7, 1.18, 1] } : { scale: 1 }}
+                  transition={{ type: 'spring', stiffness: 460, damping: 18 }}
                   className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 mt-0.5 border ${
-                    checked ? 'bg-ink border-ink text-gold' : 'border-neutral-300 bg-white'
+                    checked ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-neutral-300 bg-white'
                   }`}
                 >
                   {checked && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-                </div>
+                </motion.div>
                 <span className={`text-xs leading-relaxed ${checked ? 'line-through text-neutral-400' : 'text-ink font-medium'}`}>
                   {t}
                 </span>
-              </button>
+              </motion.button>
             );
           })}
         </div>
 
-        <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200/80 text-amber-900 text-xs font-semibold mb-4">
-          Target Output: {week.deliverable}
+        {/* 4. Target Output Portofolio */}
+        <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200/80 text-amber-900 text-xs font-semibold mb-4 leading-relaxed">
+          Target Output Portofolio: {week.deliverable}
         </div>
 
         <label className="block text-[10px] font-bold tracking-[0.14em] uppercase text-neutral-400 mb-1.5">
@@ -121,9 +138,9 @@ export default function LessonSheet({
 
         <button
           onClick={() => { hapticTap(); onAskMentor(week); }}
-          className="w-full h-11 rounded-2xl bg-ink text-white text-xs font-bold flex items-center justify-center gap-2 active:scale-[0.98] transition"
+          className="w-full h-12 rounded-xl bg-indigo-600 text-white text-xs font-extrabold flex items-center justify-center gap-2 active:scale-[0.98] transition"
         >
-          <MessageSquare className="w-4 h-4 text-gold" /> Tanya Mentor AI untuk Minggu {week.id}
+          <MessageSquare className="w-4 h-4" /> Tanya Mentor AI untuk Minggu {week.id}
         </button>
       </div>
     </div>

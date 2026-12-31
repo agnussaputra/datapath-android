@@ -1,5 +1,54 @@
 export type ShiftKey = 'pagi' | 'siang' | 'off' | 'ujian';
 export type TabKey = 'home' | 'roadmap' | 'lab' | 'english' | 'ai';
+export type ScheduleStatus = 'kerja_shift' | 'kerja_reguler' | 'kuliah' | 'kerja_kuliah' | 'full_belajar';
+export { DEFAULT_VOCAB } from './vocabData';
+export type { VocabItem, VocabCategory } from './vocabData';
+
+export interface ScheduleProfileInfo {
+  id: ScheduleStatus;
+  label: string;
+  shortLabel: string;
+  defaultShift: ShiftKey;
+  mentorContext: string;
+}
+
+export const SCHEDULE_PROFILES: Record<ScheduleStatus, ScheduleProfileInfo> = {
+  kerja_shift: {
+    id: 'kerja_shift',
+    label: 'Kerja Shift',
+    shortLabel: 'Kerja Shift',
+    defaultShift: 'pagi',
+    mentorContext: 'pekerja dengan jadwal shift yang sedang transisi karier ke Data Analyst',
+  },
+  kerja_reguler: {
+    id: 'kerja_reguler',
+    label: 'Kerja Reguler (9–5)',
+    shortLabel: 'Kerja 9–5',
+    defaultShift: 'pagi',
+    mentorContext: 'karyawan jadwal kerja reguler yang belajar Data Analyst di luar jam kerja',
+  },
+  kuliah: {
+    id: 'kuliah',
+    label: 'Mahasiswa / Kuliah',
+    shortLabel: 'Mahasiswa',
+    defaultShift: 'siang',
+    mentorContext: 'mahasiswa yang sedang mempersiapkan skill dan portofolio Junior Data Analyst',
+  },
+  kerja_kuliah: {
+    id: 'kerja_kuliah',
+    label: 'Kerja + Kuliah',
+    shortLabel: 'Kerja & Kuliah',
+    defaultShift: 'pagi',
+    mentorContext: 'pekerja sekaligus mahasiswa yang membagi waktu untuk belajar Data Analyst',
+  },
+  full_belajar: {
+    id: 'full_belajar',
+    label: 'Fokus Belajar Penuh',
+    shortLabel: 'Full-Time Study',
+    defaultShift: 'off',
+    mentorContext: 'pembelajar penuh waktu yang fokus menyelesaikan sprint portofolio Data Analyst',
+  },
+};
 
 export interface LevelInfo {
   lv: number;
@@ -25,17 +74,12 @@ export interface WeekItem {
   ph: number;
   skill: string;
   title: string;
+  goal: string;
+  estHours: string;
   summary: string;
   resources: ResourceLink[];
   tasks: string[];
   deliverable: string;
-}
-
-export interface VocabItem {
-  w: string;
-  cat: 'Data' | 'Retail' | 'Interview';
-  m: string;
-  e: string;
 }
 
 export interface QuizItem {
@@ -86,6 +130,8 @@ export const ROADMAP: WeekItem[] = [
   {
     id: 1, ph: 1, skill: 'Excel',
     title: 'Data Cleaning & Merapikan Data Retail',
+    goal: 'Mengubah data mentah penuh duplikat & spasi acak menjadi tabel bersih siap olah.',
+    estHours: '5–6 jam',
     summary: 'Membersihkan data mentah (duplikat, spasi berantakan, format tanggal salah) sebelum dianalisis.',
     resources: [
       { name: 'Alex The Analyst — Excel Playlist', tag: 'YouTube', why: 'Tonton bagian Data Cleaning in Excel (±20 menit)', url: 'https://www.youtube.com/@AlexTheAnalyst/playlists' },
@@ -102,6 +148,8 @@ export const ROADMAP: WeekItem[] = [
   {
     id: 2, ph: 1, skill: 'Excel',
     title: 'Rumus Wajib: IF, SUMIFS & XLOOKUP',
+    goal: 'Menghubungkan Master Produk ke Transaksi dan menghitung rekap omzet multi-kriteria otomatis.',
+    estHours: '5–6 jam',
     summary: 'Menggabungkan tabel transaksi dengan master produk serta menghitung rekap omzet bersyarat.',
     resources: [
       { name: 'Excel Practice Online — Functions', tag: 'Interaktif', why: 'Latihan XLOOKUP, SUMIFS, dan logika IF di browser', url: 'https://excel-practice-online.com/functions/' },
@@ -117,6 +165,8 @@ export const ROADMAP: WeekItem[] = [
   {
     id: 3, ph: 1, skill: 'Excel',
     title: 'Pivot Table, Pivot Chart & Slicer',
+    goal: 'Meringkas ribuan transaksi toko menjadi 3 grafik interaktif dengan filter 1 klik.',
+    estHours: '5–6 jam',
     summary: 'Meringkas ribuan transaksi toko menjadi laporan visual interaktif dalam beberapa klik.',
     resources: [
       { name: 'Alex The Analyst — Pivot Tables', tag: 'YouTube', why: 'Tutorial membuat Pivot Table dan Slicer interaktif', url: 'https://www.youtube.com/@AlexTheAnalyst/playlists' },
@@ -132,6 +182,8 @@ export const ROADMAP: WeekItem[] = [
   {
     id: 4, ph: 1, skill: 'Proyek 1',
     title: 'Mini-Proyek 1: Dashboard Retail Excel',
+    goal: 'Menyatukan seluruh skill Excel Bulan 1 menjadi karya portofolio pertama siap pamer.',
+    estHours: '6 jam',
     summary: 'Gabungkan seluruh skill Bulan 1 menjadi karya portofolio pertama yang siap ditunjukkan ke rekruter.',
     resources: [
       { name: 'Alex The Analyst — Full Excel Project', tag: 'Panduan', why: 'Contoh alur lengkap dari data mentah jadi dashboard 1 halaman', url: 'https://www.youtube.com/@AlexTheAnalyst/playlists' },
@@ -147,6 +199,8 @@ export const ROADMAP: WeekItem[] = [
   {
     id: 5, ph: 2, skill: 'SQL',
     title: 'Fondasi SQL: SELECT, WHERE & ORDER BY',
+    goal: 'Mengambil, menyaring, dan mengurutkan data transaksi langsung dari database SQL.',
+    estHours: '5–6 jam',
     summary: 'Mulai mengambil dan menyaring data langsung dari database — skill inti setiap Data Analyst.',
     resources: [
       { name: 'SQLBolt (Lesson 1–5)', tag: 'Wajib', why: 'Ketik kueri langsung di browser HP/laptop dan cek hasil instan', url: 'https://sqlbolt.com/' },
@@ -162,6 +216,8 @@ export const ROADMAP: WeekItem[] = [
   {
     id: 6, ph: 2, skill: 'SQL',
     title: 'Agregasi Bisnis: GROUP BY, HAVING & CASE',
+    goal: 'Menghitung total omzet, basket size, dan segmentasi nilai belanja per cabang di SQL.',
+    estHours: '5–6 jam',
     summary: 'Menghitung total omzet, rata-rata nilai struk, dan segmentasi pelanggan lewat satu kueri.',
     resources: [
       { name: 'SQLBolt (Lesson 10–11)', tag: 'Interaktif', why: 'Latihan SUM, COUNT, AVG, GROUP BY, dan HAVING', url: 'https://sqlbolt.com/lesson/select_queries_with_aggregates' },
@@ -177,6 +233,8 @@ export const ROADMAP: WeekItem[] = [
   {
     id: 7, ph: 2, skill: 'SQL',
     title: 'Menggabungkan Tabel: JOIN & CTE (WITH)',
+    goal: 'Menggabungkan banyak tabel transaksi/produk/cabang dan mendeteksi dead stock dengan LEFT JOIN.',
+    estHours: '5–6 jam',
     summary: 'Data perusahaan selalu tersebar di banyak tabel (sales, products, stores). JOIN menyatukannya.',
     resources: [
       { name: 'SQLBolt (Lesson 6–8)', tag: 'Interaktif', why: 'Latihan INNER JOIN, LEFT JOIN, dan nilai NULL', url: 'https://sqlbolt.com/lesson/select_queries_with_joins' },
@@ -192,6 +250,8 @@ export const ROADMAP: WeekItem[] = [
   {
     id: 8, ph: 2, skill: 'Proyek 2',
     title: 'Mini-Proyek 2: Analisis Bisnis Retail SQL',
+    goal: 'Menyelesaikan 5 soal teknis SQL dan menerbitkan studi kasus analisis bisnis berbasis SQL.',
+    estHours: '6 jam',
     summary: 'Uji nyali dengan soal interview sungguhan dan susun 5 kueri bisnis untuk portofolio kedua.',
     resources: [
       { name: 'DataLemur — SQL Questions', tag: 'Interview', why: 'Kerjakan soal level Easy dari perusahaan teknologi', url: 'https://datalemur.com/questions' },
@@ -207,6 +267,8 @@ export const ROADMAP: WeekItem[] = [
   {
     id: 9, ph: 3, skill: 'BI Tools',
     title: 'Visualisasi: Looker Studio / Power BI',
+    goal: 'Membangun draf dashboard online interaktif yang terhubung ke dataset bersih.',
+    estHours: '5–6 jam',
     summary: 'Mengubah data bersih menjadi dashboard web interaktif yang bisa dibuka HRD lewat satu tautan.',
     resources: [
       { name: 'Google Looker Studio', tag: 'Web Gratis', why: 'Ringan 100% di browser, tidak memberatkan laptop dan mudah dibagikan', url: 'https://lookerstudio.google.com/' },
@@ -223,6 +285,8 @@ export const ROADMAP: WeekItem[] = [
   {
     id: 10, ph: 3, skill: 'Proyek 3',
     title: 'Mini-Proyek 3: Executive Retail Dashboard',
+    goal: 'Memoles dashboard BI agar profesional, terbaca di HP, dan memuat rekomendasi aksi bisnis.',
+    estHours: '6 jam',
     summary: 'Poles visualisasi seperti konsultan bisnis dan lengkapi dengan rekomendasi keputusan nyata.',
     resources: [
       { name: 'Looker Studio Gallery', tag: 'Inspirasi', why: 'Pelajari struktur, tipografi, dan hierarki warna dashboard profesional', url: 'https://lookerstudio.google.com/gallery' },
@@ -238,14 +302,16 @@ export const ROADMAP: WeekItem[] = [
   {
     id: 11, ph: 3, skill: 'Branding',
     title: 'Portofolio Notion, CV ATS & LinkedIn',
-    summary: 'Mengemas 3 proyek, pengalaman lapangan retail, dan kuliah Sistem Informasi jadi profil siap rekrut.',
+    goal: 'Mengemas 3 proyek dan pengalaman lapangan menjadi profil siap rekrut yang kuat.',
+    estHours: '5–6 jam',
+    summary: 'Mengemas 3 proyek, pengalaman lapangan, dan skill data jadi profil siap rekrut.',
     resources: [
       { name: 'Notion', tag: 'Portofolio', why: 'Gabungkan 3 proyekmu dalam 1 halaman rapi lengkap dengan tautan dashboard', url: 'https://www.notion.so/' },
-      { name: 'LinkedIn', tag: 'Karier', why: 'Perbarui headline: Information Systems Student | Aspiring Data Analyst (Excel, SQL, BI)', url: 'https://www.linkedin.com/' },
+      { name: 'LinkedIn', tag: 'Karier', why: 'Perbarui headline: Aspiring Data Analyst (Excel, SQL, BI Dashboard)', url: 'https://www.linkedin.com/' },
     ],
     tasks: [
       'Terbitkan 1 halaman Notion Portofolio: Profil singkat, 3 Proyek (Masalah → Tools → Hasil), dan Kontak.',
-      'Susun CV ATS 1 halaman (tulis pengalaman retail dengan angka: kelola X SKU, akurasi stok X%, tekan susut X%).',
+      'Susun CV ATS 1 halaman (tulis pengalaman dengan angka: kelola X SKU, akurasi stok X%, tekan susut X%).',
       'Perbarui profil LinkedIn dan publikasikan 1 ringkasan singkat proyek dashboard pertamamu.',
     ],
     deliverable: 'Tautan Portofolio Notion publik + CV ATS PDF 1 halaman + Profil LinkedIn aktif.',
@@ -253,6 +319,8 @@ export const ROADMAP: WeekItem[] = [
   {
     id: 12, ph: 3, skill: 'Lamar Kerja',
     title: 'Simulasi Interview & Sebar Lamaran',
+    goal: 'Mulai mengirim lamaran tertarget dan berlatih menjawab studi kasus wawancara.',
+    estHours: '5–6 jam',
     summary: 'Tahap akhir Sprint: mulai melamar posisi Junior Data Analyst, Reporting Staff, atau Retail Analyst.',
     resources: [
       { name: 'LinkedIn Jobs', tag: 'Loker', why: 'Cari: Junior Data Analyst, Reporting Analyst, Sales Data Admin, Merchandising Analyst', url: 'https://www.linkedin.com/jobs/' },
@@ -261,7 +329,7 @@ export const ROADMAP: WeekItem[] = [
     tasks: [
       'Lakukan 3 sesi simulasi interview di tab Mentor (cerita transisi karier + 1 studi kasus data).',
       'Kirim 5–10 lamaran tertarget ke perusahaan retail, FMCG, atau e-commerce.',
-      'Catat setiap lamaran di Excel Job Tracker (Perusahaan, Posisi, Tanggal, Status) untuk evaluasi mingguan.',
+      'Catat setiap lamaran di Job Tracker (Perusahaan, Posisi, Tanggal, Status) untuk evaluasi mingguan.',
     ],
     deliverable: '5–10 lamaran terkirim dan siap menghadapi tes teknis serta interview.',
   },
@@ -358,7 +426,7 @@ export const CHEATS: CheatItem[] = [
 export const INTERVIEWS = [
   {
     q: 'Ceritakan tentang diri kamu',
-    a: 'Gunakan alur Sekarang → Pengalaman → Tujuan: "Saya mahasiswa Sistem Informasi semester 6 dengan pengalaman 5 tahun di operasional retail. Di lapangan saya terbiasa menangani perputaran stok, shrinkage produk segar, dan pola belanja harian. Saya mendalami Excel, SQL, serta Looker Studio dan menyusun 3 proyek analisis data retail untuk siap berkontribusi sebagai Junior Data Analyst."',
+    a: 'Gunakan alur Sekarang → Pengalaman → Tujuan: "Saat ini saya fokus mendalami analisis data menggunakan Excel, SQL, dan BI dashboard. Dari pengalaman operasional dan proyek yang saya kerjakan, saya terbiasa membaca pola transaksi, stok, dan efisiensi proses. Saya telah menyusun 3 proyek portofolio data untuk siap berkontribusi sebagai Junior Data Analyst."',
   },
   {
     q: 'Belum ada pengalaman kerja Data Analyst, kenapa kami harus memilih kamu?',
@@ -383,23 +451,4 @@ export const SKRIPSI_IDEAS = [
     title: '03. Segmentasi Pelanggan Retail dengan Model RFM',
     desc: 'Klasterisasi pelanggan berdasarkan Recency, Frequency, dan Monetary untuk program retensi member.',
   },
-];
-
-export const DEFAULT_VOCAB: VocabItem[] = [
-  { w: 'Data Cleaning', cat: 'Data', m: 'Pembersihan data kotor (duplikat, kosong, format salah)', e: 'I performed data cleaning to remove duplicate transactions.' },
-  { w: 'Query', cat: 'Data', m: 'Perintah mengambil atau mengolah data di database (SQL)', e: 'I wrote a SQL query to calculate monthly revenue by branch.' },
-  { w: 'Outlier', cat: 'Data', m: 'Data pencilan yang nilainya jauh di atas atau bawah rata-rata', e: 'We investigated an outlier caused by a corporate bulk order.' },
-  { w: 'Actionable Insight', cat: 'Data', m: 'Temuan data yang langsung bisa menjadi keputusan bisnis', e: 'My dashboard highlights actionable insights, not just raw numbers.' },
-  { w: 'Dashboard', cat: 'Data', m: 'Tampilan visualisasi interaktif untuk memantau KPI', e: 'I built an interactive dashboard in Looker Studio for weekly reviews.' },
-  { w: 'Revenue', cat: 'Retail', m: 'Pendapatan kotor atau omzet penjualan', e: 'Store revenue grew by 12% during the weekend campaign.' },
-  { w: 'Basket Size', cat: 'Retail', m: 'Rata-rata nilai rupiah per satu struk belanja', e: 'Cross-selling snacks increased our average basket size.' },
-  { w: 'Shrinkage', cat: 'Retail', m: 'Penyusutan stok akibat rusak, kedaluwarsa, atau hilang', e: 'Better stock rotation helped reduce fresh food shrinkage by 15%.' },
-  { w: 'Gross Margin', cat: 'Retail', m: 'Persentase laba kotor setelah dikurangi harga pokok (HPP)', e: 'Private label items delivered a higher gross margin.' },
-  { w: 'Dead Stock', cat: 'Retail', m: 'Stok barang yang lama tidak terjual', e: 'SQL analysis flagged 18 dead stock SKUs for clearance discounts.' },
-  { w: 'Year-over-Year (YoY)', cat: 'Retail', m: 'Perbandingan performa periode ini vs periode sama tahun lalu', e: 'December sales rose 8% YoY compared to last year.' },
-  { w: 'Stakeholder', cat: 'Interview', m: 'Pemangku kepentingan (manajer, tim bisnis, klien)', e: 'I translated SQL outputs into clear slides for stakeholders.' },
-  { w: 'Bottleneck', cat: 'Interview', m: 'Titik hambatan yang memperlambat proses kerja', e: 'Checkout data revealed a bottleneck on Saturday evenings.' },
-  { w: 'Cross-functional', cat: 'Interview', m: 'Kolaborasi lintas divisi (data, operasional, pemasaran)', e: 'I enjoy working in cross-functional teams to solve store issues.' },
-  { w: 'Data-driven', cat: 'Interview', m: 'Pengambilan keputusan berbasis bukti data', e: 'My goal is to help retail teams make faster, data-driven decisions.' },
-  { w: 'Walk me through...', cat: 'Interview', m: 'Frasa wawancara: "Coba jelaskan alur kerjanya..."', e: 'Let me walk you through how I cleaned this dataset step by step.' },
 ];

@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
@@ -8,10 +9,11 @@ export default {
         mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
       },
       colors: {
-        surface: '#FAF9F6',
-        muted: '#F1EFEA',
-        ink: '#181818',
-        gold: '#F2C811',
+        surface: '#F8FAFC',
+        muted: '#F1F5F9',
+        ink: '#0F172A',
+        brand: '#4F46E5',
+        gold: '#F59E0B',
       },
     },
   },

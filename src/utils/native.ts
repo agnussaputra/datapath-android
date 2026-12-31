@@ -1,30 +1,68 @@
 import { Capacitor } from '@capacitor/core';
-import { Haptics, ImpactStyle } from '@capacitor/haptics';
+import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { LocalNotifications } from '@capacitor/local-notifications';
+import confetti from 'canvas-confetti';
 
 export const isNative = () => Capacitor.isNativePlatform();
 
-export async function initNativeStatusBar() {
+let effectsEnabledFlag = true;
+
+export function setEffectsEnabled(enabled: boolean) {
+  effectsEnabledFlag = enabled;
+}
+
+export function isEffectsEnabled(): boolean {
+  return effectsEnabledFlag;
+}
+
+export async function initNativeStatusBar(dark = false) {
   if (!isNative()) return;
   try {
-    await StatusBar.setStyle({ style: Style.Light });
-    await StatusBar.setBackgroundColor({ color: '#FAF9F6' });
+    await StatusBar.setStyle({ style: dark ? Style.Dark : Style.Light });
+    await StatusBar.setBackgroundColor({ color: dark ? '#0B1120' : '#F8FAFC' });
   } catch {}
 }
 
 export async function hapticTap() {
-  if (!isNative()) return;
+  if (!effectsEnabledFlag || !isNative()) return;
   try {
     await Haptics.impact({ style: ImpactStyle.Light });
   } catch {}
 }
 
 export async function hapticSuccess() {
-  if (!isNative()) return;
+  if (!effectsEnabledFlag || !isNative()) return;
   try {
-    await Haptics.impact({ style: ImpactStyle.Medium });
+    await Haptics.notification({ type: NotificationType.Success });
+  } catch {
+    try {
+      await Haptics.impact({ style: ImpactStyle.Light });
+    } catch {}
+  }
+}
+
+export async function hapticError() {
+  if (!effectsEnabledFlag || !isNative()) return;
+  try {
+    await Haptics.notification({ type: NotificationType.Error });
   } catch {}
+}
+
+export function fireConfetti(intensity: 'small' | 'big' = 'small') {
+  if (!effectsEnabledFlag) return;
+  try {
+    confetti({
+      particleCount: intensity === 'big' ? 70 : 42,
+      spread: intensity === 'big' ? 78 : 58,
+      startVelocity: intensity === 'big' ? 36 : 28,
+      origin: { y: 0.72 },
+      colors: ['#4F46E5', '#10B981', '#F59E0B', '#F43F5E', '#38BDF8'],
+      disableForReducedMotion: true,
+    });
+  } catch {
+    // Safe fallback if canvas/confetti is unavailable
+  }
 }
 
 export async function scheduleDailyReminder(hour: number, minute: number): Promise<string> {
@@ -56,6 +94,7 @@ export async function scheduleDailyReminder(hour: number, minute: number): Promi
 }
 
 export function playChime() {
+  if (!effectsEnabledFlag) return;
   try {
     const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     const ctx = new AudioCtx();

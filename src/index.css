@@ -5,8 +5,8 @@
 @layer base {
   html, body, #root {
     height: 100%;
-    background-color: #FAF9F6;
-    color: #181818;
+    background-color: #F8FAFC;
+    color: #0F172A;
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     overscroll-behavior-y: none;
     -webkit-tap-highlight-color: transparent;
@@ -17,6 +17,187 @@
     user-select: none;
     -webkit-user-select: none;
   }
+}
+
+/* Global Dark Mode Theme (#0B1120 canvas, #111827 cards, #1E293B borders/muted) */
+html.dark,
+html.dark body,
+html.dark #root {
+  background-color: #0B1120;
+  color: #F8FAFC;
+  color-scheme: dark;
+}
+html.dark option {
+  background-color: #111827;
+  color: #F8FAFC;
+}
+
+html.dark .bg-surface,
+html.dark .bg-slate-50 {
+  background-color: #0B1120 !important;
+}
+html.dark .bg-surface\/90,
+html.dark .bg-surface\/95 {
+  background-color: rgba(11, 17, 32, 0.9) !important;
+}
+html.dark .bg-white {
+  background-color: #111827 !important;
+}
+html.dark .bg-white\/90,
+html.dark .bg-white\/95 {
+  background-color: rgba(17, 24, 39, 0.92) !important;
+}
+html.dark .bg-muted,
+html.dark .bg-slate-100 {
+  background-color: #1E293B !important;
+}
+html.dark .bg-ink,
+html.dark .bg-slate-900 {
+  background-color: #1E293B !important;
+}
+
+html.dark .text-ink,
+html.dark .text-slate-900,
+html.dark .text-slate-800 {
+  color: #F8FAFC !important;
+}
+html.dark .text-slate-700,
+html.dark .text-slate-600,
+html.dark .text-neutral-700,
+html.dark .text-neutral-600 {
+  color: #CBD5E1 !important;
+}
+html.dark .text-slate-500,
+html.dark .text-neutral-500 {
+  color: #94A3B8 !important;
+}
+html.dark .text-slate-400,
+html.dark .text-neutral-400 {
+  color: #64748B !important;
+}
+
+/* Keep crisp contrast inside colored/light CTA surfaces */
+html.dark .bg-white.text-indigo-600 {
+  background-color: #FFFFFF !important;
+  color: #4F46E5 !important;
+}
+html.dark .bg-gold.text-ink,
+html.dark .bg-gold .text-ink {
+  color: #0F172A !important;
+}
+html.dark .bg-gold\/30 {
+  background-color: rgba(245, 158, 11, 0.2) !important;
+}
+html.dark .bg-gold\/30.text-ink {
+  color: #FBBF24 !important;
+}
+
+/* Hairline dark borders */
+html.dark .border-slate-200,
+html.dark .border-slate-200\/80,
+html.dark .border-slate-200\/70,
+html.dark .border-slate-300,
+html.dark .border-slate-100,
+html.dark .border-neutral-200,
+html.dark .border-neutral-200\/80,
+html.dark .border-neutral-200\/70,
+html.dark .border-neutral-300,
+html.dark .border-neutral-100 {
+  border-color: #1E293B !important;
+}
+html.dark .border-ink {
+  border-color: #6366F1 !important;
+}
+html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+html.dark .divide-neutral-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #1E293B !important;
+}
+
+/* Semantic Accent Tints in Dark Mode */
+html.dark .bg-indigo-50,
+html.dark .bg-indigo-50\/80 {
+  background-color: rgba(79, 70, 229, 0.18) !important;
+}
+html.dark .border-indigo-200,
+html.dark .border-indigo-100 {
+  border-color: rgba(99, 102, 241, 0.35) !important;
+}
+html.dark .text-indigo-700,
+html.dark .text-indigo-600 {
+  color: #A5B4FC !important;
+}
+html.dark .ring-indigo-100 {
+  --tw-ring-color: rgba(99, 102, 241, 0.28) !important;
+}
+
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-50\/70,
+html.dark .bg-emerald-50\/40 {
+  background-color: rgba(16, 185, 129, 0.15) !important;
+}
+html.dark .border-emerald-200,
+html.dark .border-emerald-200\/80 {
+  border-color: rgba(16, 185, 129, 0.35) !important;
+}
+html.dark .text-emerald-950,
+html.dark .text-emerald-900,
+html.dark .text-emerald-800,
+html.dark .text-emerald-700,
+html.dark .text-emerald-600 {
+  color: #6EE7B7 !important;
+}
+
+html.dark .bg-amber-50,
+html.dark .bg-amber-50\/80,
+html.dark .bg-amber-50\/40,
+html.dark .bg-amber-100\/80 {
+  background-color: rgba(245, 158, 11, 0.16) !important;
+}
+html.dark .border-amber-200,
+html.dark .border-amber-200\/80,
+html.dark .border-amber-300 {
+  border-color: rgba(245, 158, 11, 0.35) !important;
+}
+html.dark .text-amber-950,
+html.dark .text-amber-900,
+html.dark .text-amber-800,
+html.dark .text-amber-700,
+html.dark .text-amber-600 {
+  color: #FDE68A !important;
+}
+
+html.dark .bg-rose-50,
+html.dark .bg-red-50 {
+  background-color: rgba(244, 63, 94, 0.16) !important;
+}
+html.dark .border-rose-200,
+html.dark .border-rose-300,
+html.dark .border-red-200,
+html.dark .border-red-400 {
+  border-color: rgba(244, 63, 94, 0.4) !important;
+}
+html.dark .text-rose-900,
+html.dark .text-rose-800,
+html.dark .text-rose-700,
+html.dark .text-rose-600,
+html.dark .text-red-950,
+html.dark .text-red-900,
+html.dark .text-red-800,
+html.dark .text-red-700 {
+  color: #FDA4AF !important;
+}
+
+html.dark .bg-sky-50,
+html.dark .bg-sky-100 {
+  background-color: rgba(56, 189, 248, 0.16) !important;
+}
+html.dark .border-sky-200,
+html.dark .border-sky-300 {
+  border-color: rgba(56, 189, 248, 0.38) !important;
+}
+html.dark .text-sky-600,
+html.dark .text-sky-700 {
+  color: #7DD3FC !important;
 }
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -41,4 +222,35 @@
 }
 .animate-fade-in {
   animation: fadeIn 0.2s ease-out forwards;
+}
+
+@keyframes shimmerSweep {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(220%); }
+}
+.shimmer-surface {
+  position: relative;
+  overflow: hidden;
+}
+.shimmer-surface::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.38) 50%,
+    transparent 80%
+  );
+  animation: shimmerSweep 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
+html.no-motion .shimmer-surface::after {
+  animation: none !important;
+  display: none !important;
+}
+html.no-motion *,
+html.no-motion *::before,
+html.no-motion *::after {
+  scroll-behavior: auto !important;
 }

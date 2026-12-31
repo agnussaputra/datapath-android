@@ -1,0 +1,11 @@
+{
+  "version": "1.5.0",
+  "releaseNotes": [
+    "Audit keamanan BYOK Mentor AI & ErrorBoundary pemulihan otomatis",
+    "Tombol Back Android pintar (tutup modal → Beranda → tekan 2x untuk keluar)",
+    "Backup & Restore JSON 100% lengkap (durasi Sprint, Dark Mode, Portofolio & Lamaran)",
+    "Cek Pembaruan otomatis & manual langsung dari aplikasi",
+    "Animasi psikologis, Floating XP, confetti, 3D flip flashcard & haptics Android (bisa dimatikan di Pengaturan)"
+  ],
+  "downloadUrl": "https://github.com/agnussaputra/datapath-android/releases/latest"
+}

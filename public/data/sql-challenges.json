@@ -1,0 +1,68 @@
+[
+  {
+    "id": "sql_1",
+    "level": "Mudah",
+    "title": "1. Produk Stok Menipis",
+    "prompt": "Tampilkan kolom kode_produk, nama_produk, dan stok dari tabel produk yang stoknya kurang dari 20, urutkan dari stok paling sedikit.",
+    "hint": "Gunakan SELECT kode_produk, nama_produk, stok FROM produk WHERE stok < 20 ORDER BY stok ASC;",
+    "starterSql": "SELECT kode_produk, nama_produk, stok\nFROM produk\nWHERE stok < 20\nORDER BY stok ASC;",
+    "solutionSql": "SELECT kode_produk, nama_produk, stok FROM produk WHERE stok < 20 ORDER BY stok ASC;",
+    "xp": 25,
+    "orderMatters": true
+  },
+  {
+    "id": "sql_2",
+    "level": "Mudah",
+    "title": "2. Transaksi Nilai Besar",
+    "prompt": "Tampilkan id_struk, tanggal, kode_produk, dan total_harga dari tabel transaksi yang total_harga minimal 150000, urutkan dari total_harga terbesar.",
+    "hint": "Pakai WHERE total_harga >= 150000 lalu ORDER BY total_harga DESC.",
+    "starterSql": "SELECT id_struk, tanggal, kode_produk, total_harga\nFROM transaksi\nWHERE ...\nORDER BY ...;",
+    "solutionSql": "SELECT id_struk, tanggal, kode_produk, total_harga FROM transaksi WHERE total_harga >= 150000 ORDER BY total_harga DESC;",
+    "xp": 25,
+    "orderMatters": true
+  },
+  {
+    "id": "sql_3",
+    "level": "Mudah",
+    "title": "3. Total Omzet per Cabang",
+    "prompt": "Gabungkan tabel transaksi dan cabang, lalu tampilkan nama_cabang serta total omzet (SUM(total_harga)) untuk setiap cabang, urutkan dari omzet tertinggi.",
+    "hint": "Gunakan JOIN cabang ON transaksi.id_cabang = cabang.id_cabang, lalu GROUP BY nama_cabang ORDER BY total_omzet DESC.",
+    "starterSql": "SELECT c.nama_cabang, SUM(t.total_harga) AS total_omzet\nFROM transaksi t\nJOIN cabang c ON ...\nGROUP BY ...\nORDER BY total_omzet DESC;",
+    "solutionSql": "SELECT c.nama_cabang, SUM(t.total_harga) AS total_omzet FROM transaksi t JOIN cabang c ON t.id_cabang = c.id_cabang GROUP BY c.nama_cabang ORDER BY total_omzet DESC;",
+    "xp": 30,
+    "orderMatters": true
+  },
+  {
+    "id": "sql_4",
+    "level": "Menengah",
+    "title": "4. Kategori Omzet > Rp500.000",
+    "prompt": "Gabungkan transaksi dan produk, tampilkan kategori dan total omzet khusus kategori yang total omzetnya lebih dari 500000, urutkan dari terbesar.",
+    "hint": "Filter hasil agregasi SUM(t.total_harga) > 500000 wajib menggunakan klausa HAVING setelah GROUP BY.",
+    "starterSql": "SELECT p.kategori, SUM(t.total_harga) AS total_omzet\nFROM transaksi t\nJOIN produk p ON t.kode_produk = p.kode_produk\nGROUP BY p.kategori\nHAVING ...\nORDER BY total_omzet DESC;",
+    "solutionSql": "SELECT p.kategori, SUM(t.total_harga) AS total_omzet FROM transaksi t JOIN produk p ON t.kode_produk = p.kode_produk GROUP BY p.kategori HAVING SUM(t.total_harga) > 500000 ORDER BY total_omzet DESC;",
+    "xp": 35,
+    "orderMatters": true
+  },
+  {
+    "id": "sql_5",
+    "level": "Menengah",
+    "title": "5. Deteksi Produk Dead Stock",
+    "prompt": "Temukan kode_produk dan nama_produk dari tabel produk yang belum pernah terjual sama sekali di tabel transaksi.",
+    "hint": "Gunakan LEFT JOIN dari produk ke transaksi lalu saring dengan WHERE t.id_struk IS NULL (atau t.kode_produk IS NULL).",
+    "starterSql": "SELECT p.kode_produk, p.nama_produk\nFROM produk p\nLEFT JOIN transaksi t ON p.kode_produk = t.kode_produk\nWHERE ...;",
+    "solutionSql": "SELECT p.kode_produk, p.nama_produk FROM produk p LEFT JOIN transaksi t ON p.kode_produk = t.kode_produk WHERE t.id_struk IS NULL;",
+    "xp": 40,
+    "orderMatters": false
+  },
+  {
+    "id": "sql_6",
+    "level": "Menengah",
+    "title": "6. Top 3 Produk Terlaris (Qty)",
+    "prompt": "Tampilkan nama_produk dan total unit terjual (SUM(qty)) untuk 3 produk dengan jumlah unit terjual tertinggi, urutkan dari yang terbanyak.",
+    "hint": "JOIN transaksi dengan produk, GROUP BY p.nama_produk, ORDER BY total_qty DESC, lalu batasi dengan LIMIT 3.",
+    "starterSql": "SELECT p.nama_produk, SUM(t.qty) AS total_qty\nFROM transaksi t\nJOIN produk p ON t.kode_produk = p.kode_produk\nGROUP BY ...\nORDER BY ...\nLIMIT 3;",
+    "solutionSql": "SELECT p.nama_produk, SUM(t.qty) AS total_qty FROM transaksi t JOIN produk p ON t.kode_produk = p.kode_produk GROUP BY p.nama_produk ORDER BY total_qty DESC LIMIT 3;",
+    "xp": 40,
+    "orderMatters": true
+  }
+]

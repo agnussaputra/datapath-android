@@ -177,8 +177,10 @@ export default function App() {
 
       {/* Toast Notification */}
       {toastMsg && (
-        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-ink text-white text-xs font-bold shadow-lg animate-fade-in whitespace-nowrap">
-          {toastMsg}
+        <div className="fixed bottom-24 inset-x-4 z-50 flex justify-center pointer-events-none">
+          <div className="max-w-full px-4 py-2.5 rounded-full bg-ink text-white text-xs font-bold shadow-lg animate-fade-in text-center">
+            {toastMsg}
+          </div>
         </div>
       )}
 

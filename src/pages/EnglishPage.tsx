@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { ChevronLeft, ChevronRight, Volume2, Plus, X, Check } from 'lucide-react';
+import { TextToSpeech } from '@capacitor-community/text-to-speech';
 import { VocabItem } from '../data/curriculum';
-import { hapticTap } from '../utils/native';
+import { hapticTap, isNative } from '../utils/native';
 
 interface Props {
   vocab: VocabItem[];
@@ -26,9 +27,27 @@ export default function EnglishPage({ vocab, mastered, onToggleMastered, onAddVo
   const isMastered = item ? Boolean(mastered[item.w]) : false;
   const totalMastered = pool.filter((v) => mastered[v.w]).length;
 
-  const speak = () => {
+  const speak = async () => {
     hapticTap();
     if (!item) return;
+
+    if (isNative()) {
+      try {
+        await TextToSpeech.stop().catch(() => {});
+        await TextToSpeech.speak({
+          text: item.w,
+          lang: 'en-US',
+          rate: 0.88,
+          pitch: 1.0,
+          volume: 1.0,
+          category: 'ambient',
+        });
+        return;
+      } catch {
+        return notify('Gagal memutar suara di perangkat');
+      }
+    }
+
     if (!('speechSynthesis' in window)) return notify('Perangkat tidak mendukung suara');
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(item.w);
